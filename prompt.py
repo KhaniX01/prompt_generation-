@@ -8,16 +8,16 @@ st.set_page_config(page_title="3D Cartoon Master Prompt Generator", page_icon="�
 st.title("🎬 3D Cartoon 40-Scene Master Prompt Generator")
 st.markdown("Generate 40 detailed 9-second 3D animation video prompts with consistent characters and Urdu dialogues.")
 
-# Sidebar for API Key and Settings
+# Sidebar for API Key and Model Selection
 with st.sidebar:
     st.header("⚙️ Configuration")
     api_key = st.text_input("Enter Groq API Key", type="password", value=os.environ.get("GROQ_API_KEY", ""))
     model_choice = st.selectbox(
         "Select Groq Model",
-        ["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "mixtral-8x7b-32768"],
+        ["openai/gpt-oss-20b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant"],
         index=0
     )
-    st.info("Tip: Use `llama-3.3-70b-versatile` for best Urdu dialogue accuracy and detailed 3D visual descriptions.")
+    st.info("Default model: `openai/gpt-oss-20b` via Groq API.")
 
 # Initialize Session State for Chat/Revision History
 if "messages" not in st.session_state:
@@ -37,7 +37,7 @@ STRICT RULES YOU MUST FOLLOW:
 4. **Scene Format:** Each of the 40 scenes MUST include:
    - **Scene Number & Time:** (e.g., Scene 1 - [00:00 - 00:09] | 9 Seconds)
    - **3D Visual Prompt (English):** Detailed camera angle, lighting, 3D Pixar-style rendering details, character actions, facial expressions, and background environment.
-   - **Urdu Dialogue & Audio:** Natural, engaging Urdu dialogues (written in Urdu script or Roman Urdu as appropriate, with emotional tone) plus sound effects/background music cues.
+   - **Urdu Dialogue & Audio:** Natural, engaging Urdu dialogues (with emotional tone) plus sound effects/background music cues.
 5. **Revisions:** If the user asks for changes (e.g., changing a character's name, modifying specific scenes, changing the ending, or adjusting the tone), apply the exact requested changes while keeping the rest of the 40-scene structure intact.
 """
 
@@ -47,14 +47,14 @@ def call_groq(messages_payload):
         model=model_choice,
         messages=messages_payload,
         temperature=0.7,
-        max_tokens=8000,
+        max_tokens=16384,
     )
     return completion.choices[0].message.content
 
 # Step 1: Initial Idea Input
 story_idea = st.text_area(
     "💡 Enter your 3D Cartoon Story Idea:",
-    placeholder="Example: A curious village boy named Hamza finds a magical glowing lantern in the mountains of northern Pakistan that grants wishes, teaching him and his sister Ayesha about honesty...",
+    placeholder="Example: A curious village boy finds a magical glowing lantern in the mountains that grants wishes, teaching him and his sister about honesty...",
     height=120
 )
 
